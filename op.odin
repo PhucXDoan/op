@@ -237,10 +237,11 @@ dampen :: proc(a : $T, b : T, k : f32) -> T {
 
 
 Input :: struct {
-    mouse    : V2_Screen,
-    pressed  : bit_set[Input_Button],
-    down     : bit_set[Input_Button],
-    released : bit_set[Input_Button],
+    mouse       : V2_Screen,
+    pressed     : bit_set[Input_Button],
+    down        : bit_set[Input_Button],
+    released    : bit_set[Input_Button],
+    wasd_arrows : [2]f32,
 }
 
 Input_Button :: enum {
@@ -289,10 +290,11 @@ Input_Button :: enum {
 get_input :: proc() -> Input {
 
     input := Input {
-        mouse    = V2_Screen(raylib.GetMousePosition()),
-        pressed  = {}, // Filled out in a bit...
-        down     = {}, // "
-        released = {}, // "
+        mouse       = V2_Screen(raylib.GetMousePosition()),
+        pressed     = {}, // Filled out in a bit...
+        down        = {}, // "
+        released    = {}, // "
+        wasd_arrows = {}, // "
     }
 
     for enumeration, button in ([Input_Button]union { raylib.KeyboardKey, raylib.MouseButton } {
@@ -358,6 +360,12 @@ get_input :: proc() -> Input {
 
     }
 
+    if (bit_set[Input_Button] { .Left_Arrow , .A } & input.down != nil) { input.wasd_arrows.x -= 1.0 }
+    if (bit_set[Input_Button] { .Right_Arrow, .D } & input.down != nil) { input.wasd_arrows.x += 1.0 }
+    if (bit_set[Input_Button] { .Down_Arrow , .S } & input.down != nil) { input.wasd_arrows.y -= 1.0 }
+    if (bit_set[Input_Button] { .Up_Arrow   , .W } & input.down != nil) { input.wasd_arrows.y += 1.0 }
+    input.wasd_arrows = linalg.normalize0(input.wasd_arrows)
+
     return input
 
 }
@@ -372,4 +380,5 @@ import "base:runtime"
 import "core:mem"
 import "core:slice"
 import "core:math"
+import "core:math/linalg"
 import "vendor:raylib"
