@@ -238,6 +238,7 @@ dampen :: proc(a : $T, b : T, k : f32) -> T {
 
 Input :: struct {
     mouse_position : V2_Screen,
+    mouse_scroll   : f32,
     pressed        : bit_set[Input_Button],
     down           : bit_set[Input_Button],
     released       : bit_set[Input_Button],
@@ -291,6 +292,7 @@ get_input :: proc() -> Input {
 
     input := Input {
         mouse_position = V2_Screen(raylib.GetMousePosition()),
+        mouse_scroll   = raylib.GetMouseWheelMove(),
         pressed        = {}, // Filled out in a bit...
         down           = {}, // "
         released       = {}, // "
