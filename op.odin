@@ -237,11 +237,11 @@ dampen :: proc(a : $T, b : T, k : f32) -> T {
 
 
 Input :: struct {
-    mouse       : V2_Screen,
-    pressed     : bit_set[Input_Button],
-    down        : bit_set[Input_Button],
-    released    : bit_set[Input_Button],
-    wasd_arrows : [2]f32,
+    mouse_position : V2_Screen,
+    pressed        : bit_set[Input_Button],
+    down           : bit_set[Input_Button],
+    released       : bit_set[Input_Button],
+    wasd_arrows    : [2]f32,
 }
 
 Input_Button :: enum {
@@ -290,11 +290,11 @@ Input_Button :: enum {
 get_input :: proc() -> Input {
 
     input := Input {
-        mouse       = V2_Screen(raylib.GetMousePosition()),
-        pressed     = {}, // Filled out in a bit...
-        down        = {}, // "
-        released    = {}, // "
-        wasd_arrows = {}, // "
+        mouse_position = V2_Screen(raylib.GetMousePosition()),
+        pressed        = {}, // Filled out in a bit...
+        down           = {}, // "
+        released       = {}, // "
+        wasd_arrows    = {}, // "
     }
 
     for enumeration, button in ([Input_Button]union { raylib.KeyboardKey, raylib.MouseButton } {
