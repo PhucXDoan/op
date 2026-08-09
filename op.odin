@@ -232,6 +232,142 @@ dampen :: proc(a : $T, b : T, k : f32) -> T {
 
 ////////////////////////////////////////////////////////////////////////////////
 
+
+
+
+
+Input :: struct {
+    mouse    : V2_Screen,
+    pressed  : bit_set[Input_Button],
+    down     : bit_set[Input_Button],
+    released : bit_set[Input_Button],
+}
+
+Input_Button :: enum {
+    Left_Mouse,
+    Middle_Mouse,
+    Right_Mouse,
+    Escape,
+    Function_1,
+    Left_Alt,
+    Left_Control,
+    Space,
+    Enter,
+    Tab,
+    Left_Arrow,
+    Right_Arrow,
+    Down_Arrow,
+    Up_Arrow,
+    A,
+    B,
+    C,
+    D,
+    E,
+    F,
+    G,
+    H,
+    I,
+    J,
+    K,
+    L,
+    M,
+    N,
+    O,
+    P,
+    Q,
+    R,
+    S,
+    T,
+    U,
+    V,
+    W,
+    X,
+    Y,
+    Z,
+}
+
+get_input :: proc() -> Input {
+
+    input := Input {
+        mouse    = V2_Screen(raylib.GetMousePosition()),
+        pressed  = {}, // Filled out in a bit...
+        down     = {}, // "
+        released = {}, // "
+    }
+
+    for enumeration, button in ([Input_Button]union { raylib.KeyboardKey, raylib.MouseButton } {
+        .Left_Mouse   = raylib.MouseButton.LEFT,
+        .Middle_Mouse = raylib.MouseButton.MIDDLE,
+        .Right_Mouse  = raylib.MouseButton.RIGHT,
+        .Escape       = raylib.KeyboardKey.ESCAPE,
+        .Function_1   = raylib.KeyboardKey.F1,
+        .Left_Alt     = raylib.KeyboardKey.LEFT_ALT,
+        .Left_Control = raylib.KeyboardKey.LEFT_CONTROL,
+        .Space        = raylib.KeyboardKey.SPACE,
+        .Enter        = raylib.KeyboardKey.ENTER,
+        .Tab          = raylib.KeyboardKey.TAB,
+        .Left_Arrow   = raylib.KeyboardKey.LEFT,
+        .Right_Arrow  = raylib.KeyboardKey.RIGHT,
+        .Down_Arrow   = raylib.KeyboardKey.DOWN,
+        .Up_Arrow     = raylib.KeyboardKey.UP,
+        .A            = raylib.KeyboardKey.A,
+        .B            = raylib.KeyboardKey.B,
+        .C            = raylib.KeyboardKey.C,
+        .D            = raylib.KeyboardKey.D,
+        .E            = raylib.KeyboardKey.E,
+        .F            = raylib.KeyboardKey.F,
+        .G            = raylib.KeyboardKey.G,
+        .H            = raylib.KeyboardKey.H,
+        .I            = raylib.KeyboardKey.I,
+        .J            = raylib.KeyboardKey.J,
+        .K            = raylib.KeyboardKey.K,
+        .L            = raylib.KeyboardKey.L,
+        .M            = raylib.KeyboardKey.M,
+        .N            = raylib.KeyboardKey.N,
+        .O            = raylib.KeyboardKey.O,
+        .P            = raylib.KeyboardKey.P,
+        .Q            = raylib.KeyboardKey.Q,
+        .R            = raylib.KeyboardKey.R,
+        .S            = raylib.KeyboardKey.S,
+        .T            = raylib.KeyboardKey.T,
+        .U            = raylib.KeyboardKey.U,
+        .V            = raylib.KeyboardKey.V,
+        .W            = raylib.KeyboardKey.W,
+        .X            = raylib.KeyboardKey.X,
+        .Y            = raylib.KeyboardKey.Y,
+        .Z            = raylib.KeyboardKey.Z,
+    }) {
+
+        switch e in enumeration {
+            case raylib.KeyboardKey : if raylib.IsKeyPressed(e)          { input.pressed |= { button } }
+            case raylib.MouseButton : if raylib.IsMouseButtonPressed(e)  { input.pressed |= { button } }
+            case                    : panic("Invalid.")
+        }
+
+        switch e in enumeration {
+            case raylib.KeyboardKey : if raylib.IsKeyDown(e)             { input.down |= { button } }
+            case raylib.MouseButton : if raylib.IsMouseButtonDown(e)     { input.down |= { button } }
+            case                    : panic("Invalid.")
+        }
+
+        switch e in enumeration {
+            case raylib.KeyboardKey : if raylib.IsKeyReleased(e)         { input.released |= { button } }
+            case raylib.MouseButton : if raylib.IsMouseButtonReleased(e) { input.released |= { button } }
+            case                    : panic("Invalid.")
+        }
+
+    }
+
+    return input
+
+}
+
+
+
+
+
+////////////////////////////////////////////////////////////////////////////////
+
 import "base:runtime"
 import "core:mem"
 import "core:slice"
